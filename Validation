@@ -1,0 +1,43 @@
+import pandas as pd
+from sklearn.metrics import classification_report, confusion_matrix
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# 1. Configurações e Hiperparâmetros (Atende à crítica da fonte [1])
+CONFIG = {
+    "model_base": "SciBERT (allenai/scibert_scivocab_uncased)",
+    "task": "Named Entity Recognition (NER)",
+    "random_seed": 42,
+    "batch_size": 16,
+    "max_length": 512,
+    "sample_validation_size": 100  # Tamanho da amostra aleatória auditada
+}
+
+def calculate_metrics(y_true, y_pred, labels):
+    """
+    Gera as métricas exigidas pela revisão: Precision, Recall, F1 e Matriz de Confusão [3].
+    """
+    print("--- Relatório de Performance do Modelo SciBERT-NER ---")
+    report = classification_report(y_true, y_pred, target_names=labels)
+    print(report)
+    
+    # Gerar Matriz de Confusão (Sugerido na fonte [3])
+    cm = confusion_matrix(y_true, y_pred)
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm, annot=True, fmt='d', xticklabels=labels, yticklabels=labels)
+    plt.title('Matriz de Confusão - Validação NER')
+    plt.ylabel('Real (Especialista)')
+    plt.xlabel('Predito (Modelo)')
+    plt.show()
+
+# 2. Exemplo de dados de validação (Amostragem Aleatória / Gold Standard)
+# Substitua pelas tags reais identificadas na sua auditoria manual
+labels = ['Nanomaterial', 'Desulfurization_Method', 'Performance_Metric']
+
+# 'y_true' representa a anotação manual e 'y_pred' o resultado do SciBERT
+y_true = ['Nanomaterial', 'Desulfurization_Method', 'Performance_Metric', 'Nanomaterial']
+y_pred = ['Nanomaterial', 'Desulfurization_Method', 'Performance_Metric', 'Performance_Metric'] # Exemplo de erro
+
+# Execução da validação
+if __name__ == "__main__":
+    calculate_metrics(y_true, y_pred, labels)
